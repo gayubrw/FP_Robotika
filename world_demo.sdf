@@ -1,0 +1,187 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+    <world name="world_demo">
+        
+        <physics name="1ms" type="ignored">
+            <max_step_size>0.004</max_step_size>
+            <real_time_factor>1.0</real_time_factor>
+        </physics>
+
+        <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"></plugin>
+        <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"></plugin>
+        <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"></plugin>
+        
+        <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+            <render_engine>ogre2</render_engine>
+        </plugin>
+
+        <light type="directional" name="sun_source">
+            <cast_shadows>true</cast_shadows>
+            <pose>0 0 10 0 0 0</pose>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <attenuation>
+                <range>1000</range>
+                <constant>0.9</constant>
+                <linear>0.01</linear>
+                <quadratic>0.001</quadratic>
+            </attenuation>
+            <direction>-0.5 0.1 -0.9</direction>
+        </light>
+
+        <model name="ground_plane">
+            <static>true</static>
+            <link name="link">
+                <collision name="collision">
+                    <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+                </collision>
+                <visual name="visual">
+                    <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+                    <material>
+                        <ambient>0.8 0.8 0.8 1</ambient>
+                        <diffuse>0.8 0.8 0.8 1</diffuse>
+                        <specular>0.8 0.8 0.8 1</specular>
+                    </material>
+                </visual>
+            </link>
+        </model>
+
+        <include>
+            <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/MARBLE_HUSKY_SENSOR_CONFIG_2</uri>
+            <name>husky_robot</name>
+            <pose>0 0 0.2 0 0 0</pose>
+
+            <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+                <left_joint>front_left_wheel_joint</left_joint>
+                <left_joint>rear_left_wheel_joint</left_joint>
+                <right_joint>front_right_wheel_joint</right_joint>
+                <right_joint>rear_right_wheel_joint</right_joint>
+                <wheel_separation>0.555</wheel_separation>
+                <wheel_radius>0.165</wheel_radius>
+                <topic>/cmd_vel</topic>
+                <odom_topic>/odom</odom_topic>
+                <tf_topic>/tf</tf_topic>
+                <frame_id>odom</frame_id>
+                <child_frame_id>base_link</child_frame_id>
+                <odom_publish_frequency>20</odom_publish_frequency>
+            </plugin>
+        </include>
+
+        <model name="box_obstacle">
+            <pose>3 0 0.5 0 0 0</pose> 
+            <link name="box_link">
+                <inertial>
+                    <mass>1.0</mass>
+                    <inertia><ixx>0.166</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.166</iyy><iyz>0</iyz><izz>0.166</izz></inertia>
+                </inertial>
+                <collision name="box_collision">
+                    <geometry><box><size>1 1 1</size></box></geometry>
+                </collision>
+                <visual name="box_visual">
+                    <geometry><box><size>1 1 1</size></box></geometry>
+                    <material><ambient>0 0 1 1</ambient><diffuse>0 0 1 1</diffuse></material>
+                </visual>
+            </link>
+        </model>
+
+        <model name="dirt_target">
+            <pose>4 0 0.25 0 0 0</pose> <static>false</static> <link name="link">
+                <inertial>
+                    <mass>0.1</mass>
+                    <inertia><ixx>0.001</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.001</iyy><iyz>0</iyz><izz>0.001</izz></inertia>
+                </inertial>
+                <collision name="collision">
+                    <geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+                </collision>
+                <visual name="visual">
+                    <geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+                    <material>
+                        <ambient>0 1 0 1</ambient> <diffuse>0 1 0 1</diffuse> 
+                    </material>
+                </visual>
+            </link>
+        </model>
+
+        <model name="cylinder_obstacle">
+            <pose>3 2 0.5 0 0 0</pose>
+            <link name="cylinder_link">
+                <collision name="cylinder_collision">
+                    <geometry><cylinder><radius>0.3</radius><length>1.0</length></cylinder></geometry>
+                </collision>
+                <visual name="cylinder_visual">
+                    <geometry><cylinder><radius>0.3</radius><length>1.0</length></cylinder></geometry>
+                    <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+                </visual>
+            </link>
+        </model>
+
+        <model name="custom_sensor_box">
+            <pose>1 1 0.5 0 0 0</pose> 
+            <static>true</static>
+            <link name="link">
+                <visual name="visual">
+                    <geometry><box><size>0.1 0.1 0.1</size></box></geometry>
+                    <material><ambient>0 1 0 1</ambient><diffuse>0 1 0 1</diffuse></material>
+                </visual>
+                <collision name="collision">
+                    <geometry><box><size>0.1 0.1 0.1</size></box></geometry>
+                </collision>
+
+                <sensor name="gpu_lidar" type="gpu_lidar">
+                    <pose>0 0 0.06 0 0 0</pose>
+                    <topic>scan</topic>
+                    <update_rate>10</update_rate>
+                    <ray>
+                        <scan>
+                            <horizontal>
+                                <samples>640</samples><resolution>1</resolution>
+                                <min_angle>-1.57</min_angle><max_angle>1.57</max_angle>
+                            </horizontal>
+                            <vertical>
+                                <samples>1</samples><resolution>0.01</resolution><min_angle>0</min_angle><max_angle>0</max_angle>
+                            </vertical>
+                        </scan>
+                        <range><min>0.08</min><max>10.0</max></range>
+                    </ray>
+                    <always_on>1</always_on>
+                    <visualize>true</visualize>
+                </sensor>
+
+                <sensor name="camera" type="camera">
+                    <pose>0.05 0 0 0 0 0</pose>
+                    <topic>camera</topic>
+                    <camera>
+                        <horizontal_fov>1.047</horizontal_fov>
+                        <image><width>640</width><height>480</height></image>
+                        <clip><near>0.1</near><far>100</far></clip>
+                    </camera>
+                    <always_on>1</always_on>
+                    <update_rate>30</update_rate>
+                    <visualize>true</visualize>
+                </sensor>
+
+                <sensor name="imu_sensor" type="imu">
+                    <pose>0 0 0 0 0 0</pose>
+                    <topic>imu</topic>
+                    <update_rate>100</update_rate>
+                    <always_on>1</always_on>
+                    <visualize>true</visualize>
+                    <imu>
+                        <angular_velocity>
+                            <x><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></x>
+                            <y><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></y>
+                            <z><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></z>
+                        </angular_velocity>
+                        <linear_acceleration>
+                            <x><noise type="gaussian"><mean>0</mean><stddev>0.017</stddev></noise></x>
+                            <y><noise type="gaussian"><mean>0</mean><stddev>0.017</stddev></noise></y>
+                            <z><noise type="gaussian"><mean>0</mean><stddev>0.017</stddev></noise></z>
+                        </linear_acceleration>
+                    </imu>
+                </sensor>
+
+            </link>
+        </model>
+
+    </world>
+</sdf>
